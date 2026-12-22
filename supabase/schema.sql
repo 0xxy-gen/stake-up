@@ -133,7 +133,7 @@ begin
 
   update profiles set balance = balance - p_stake
   where id = me and balance >= p_stake;
-  if not found then raise exception 'Not enough coins for that stake'; end if;
+  if not found then raise exception 'Not enough gems for that stake'; end if;
 
   insert into bets (creator, title, description, stake, deadline)
   values (me, trim(p_title), coalesce(trim(p_description), ''), p_stake, p_deadline)

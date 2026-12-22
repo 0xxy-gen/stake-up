@@ -42,8 +42,8 @@ function FeedPage() {
         ) : (
           <>
             {needsVote.length > 0 && (
-              <section className="mt-4 rounded-2xl border border-accent/40 bg-accent/5 p-4">
-                <h2 className="text-xs font-bold tracking-widest text-accent uppercase">Needs your vote ({needsVote.length})</h2>
+              <section className="mt-4 rounded-3xl border-2 border-accent/40 bg-gradient-to-br from-accent/10 via-grape/5 to-sky/10 p-4">
+                <h2 className="font-display text-sm font-semibold tracking-wider text-accent-deep uppercase">🗳️ Needs your vote ({needsVote.length})</h2>
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   {needsVote.map((b) => (
                     <BetCard key={b.id} bet={b} mine={false} now={now} />

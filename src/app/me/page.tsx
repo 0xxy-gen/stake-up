@@ -54,7 +54,7 @@ function MePage() {
               <tr className="border-b border-line">
                 <th className="py-2 font-semibold">Date</th>
                 <th className="font-semibold">What</th>
-                <th className="text-right font-semibold">Coins</th>
+                <th className="text-right font-semibold">Gems</th>
               </tr>
             </thead>
             <tbody>

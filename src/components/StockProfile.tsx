@@ -37,7 +37,7 @@ export function StockProfile({ stats, action }: { stats: UserStats; action?: Rea
     { label: 'All-time high', value: usd(s.high) },
     { label: 'All-time low', value: usd(s.low) },
     { label: 'Total staked', value: coins(s.totalStaked) },
-    { label: 'Coins lost', value: coins(s.coinsLost) },
+    { label: 'Gems lost', value: coins(s.coinsLost) },
     { label: 'Market cap', value: coins(stats.balance) },
   ];
 
@@ -49,7 +49,7 @@ export function StockProfile({ stats, action }: { stats: UserStats; action?: Rea
             {ticker(stats.username)} · {stats.display_name || stats.username} · {stats.friend_count} {stats.friend_count === 1 ? 'friend' : 'friends'}
           </p>
           <div className="flex items-baseline gap-4">
-            <p className="text-6xl font-black tabular-nums">{usd(s.price)}</p>
+            <p className="text-candy font-display text-6xl font-bold tabular-nums">{usd(s.price)}</p>
             <p className={`text-xl font-bold tabular-nums ${up ? 'text-success' : 'text-danger'}`}>
               {up ? '▲' : '▼'} {usd(Math.abs(s.price - points[0].price))} ({pct(change)})
             </p>
@@ -69,7 +69,7 @@ export function StockProfile({ stats, action }: { stats: UserStats; action?: Rea
         <PriceChart points={points} up={up} now={now} />
       </Card>
 
-      <dl className="grid grid-cols-5 overflow-hidden rounded-2xl border border-line bg-card">
+      <dl className="grid grid-cols-5 overflow-hidden rounded-3xl border-2 border-line bg-card shadow-[0_6px_0_var(--color-line)]">
         {cells.map((c, i) => (
           <div key={c.label} className={`p-4 ${i >= 5 ? 'border-t border-line' : ''} ${i % 5 ? 'border-l border-line' : ''}`}>
             <dt className="text-xs text-muted">{c.label}</dt>

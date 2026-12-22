@@ -12,6 +12,6 @@ export function shortDate(iso: string): string {
   return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
-export const coins = (n: number) => `🪙 ${n.toLocaleString()}`;
+export const coins = (n: number) => `💎 ${n.toLocaleString()}`;
 
 export const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));

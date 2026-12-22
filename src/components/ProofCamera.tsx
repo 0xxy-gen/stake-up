@@ -65,10 +65,10 @@ export function ProofCamera({ onSubmit, onClose }: { onSubmit: (photo: Blob) => 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-8 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Take proof photo">
-      <div className="w-full max-w-3xl overflow-hidden rounded-3xl border border-line bg-card">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-8 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Take proof photo">
+      <div className="w-full max-w-3xl overflow-hidden rounded-[2rem] border-4 border-card bg-card shadow-[0_10px_0_var(--color-accent-deep)]">
         <div className="flex items-center justify-between px-6 py-4">
-          <h2 className="text-lg font-bold">Take proof photo</h2>
+          <h2 className="text-xl font-semibold">📸 Take proof photo</h2>
           <button onClick={onClose} className="text-2xl text-muted hover:text-ink" aria-label="Close camera">
             ✕
           </button>

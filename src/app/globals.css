@@ -1,22 +1,53 @@
 @import "tailwindcss";
 
+/* Bubblegum spy-gadget palette: hot pink, grape, mint, sky and sunshine on a lilac sky. */
 @theme {
-  --color-bg: #0b0b0f;
-  --color-card: #17171f;
-  --color-line: #2a2a36;
-  --color-ink: #f4f4f6;
-  --color-muted: #8b8b99;
-  --color-accent: #c6ff3d;
-  --color-danger: #ff5470;
-  --color-success: #3ddc97;
-  --color-warn: #ffb547;
-  --font-sans: var(--font-geist-sans);
+  --color-bg: #fdf0ff;
+  --color-card: #ffffff;
+  --color-line: #f3cdf7;
+  --color-ink: #3b1155;
+  --color-muted: #9a6fb0;
+  --color-accent: #ff3ea5;
+  --color-accent-deep: #c4127a;
+  --color-on-accent: #ffffff;
+  --color-grape: #8b3dff;
+  --color-sky: #3ec6ff;
+  --color-sun: #ffd23f;
+  --color-danger: #ff4d6d;
+  --color-success: #12b886;
+  --color-warn: #e8930c;
+  --font-sans: var(--font-nunito);
+  --font-display: var(--font-fredoka);
 }
 
 html,
 body {
-  background: var(--color-bg);
   color: var(--color-ink);
+  background:
+    radial-gradient(circle at 8% 12%, #ffd6f0 0, transparent 32%),
+    radial-gradient(circle at 92% 18%, #d6ecff 0, transparent 30%),
+    radial-gradient(circle at 75% 95%, #fff1bf 0, transparent 28%),
+    var(--color-bg);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+/* Gradient text for the logo and big numbers. */
+.text-candy {
+  background: linear-gradient(90deg, var(--color-accent), var(--color-grape) 55%, var(--color-sky));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 /* Hide number input spinners; stakes are typed or picked from chips. */

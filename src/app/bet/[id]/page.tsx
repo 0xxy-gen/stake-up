@@ -80,12 +80,12 @@ function BetPage() {
         {bet.proof ? (
           photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- signed storage URL or data URL
-            <img src={photoUrl} alt={`Proof for ${bet.title}`} className="aspect-[3/4] w-full rounded-2xl bg-card object-cover" />
+            <img src={photoUrl} alt={`Proof for ${bet.title}`} className="aspect-[3/4] w-full rounded-3xl border-4 border-card bg-card object-cover shadow-[0_8px_0_var(--color-line)]" />
           ) : (
-            <div className="aspect-[3/4] w-full animate-pulse rounded-2xl bg-card" />
+            <div className="aspect-[3/4] w-full animate-pulse rounded-3xl bg-card" />
           )
         ) : (
-          <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-line text-center text-muted">
+          <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-4 rounded-3xl border-4 border-dashed border-line bg-card/60 px-6 text-center text-muted">
             <span className="text-5xl">📸</span>
             <p>{canSubmit ? 'No proof yet. Take it live with your webcam.' : 'No proof was submitted.'}</p>
             {canSubmit && <Button onClick={() => setCamera(true)}>Take proof photo</Button>}
@@ -97,7 +97,7 @@ function BetPage() {
       {/* Right: details and voting */}
       <div className="space-y-5">
         <div>
-          <p className={`text-sm font-extrabold tracking-wider ${status.className}`}>{status.text}</p>
+          <span className={`inline-block rounded-full px-3 py-1 text-sm font-bold ${status.className}`}>{status.text}</span>
           <h1 className="mt-1 text-4xl font-extrabold">{bet.title}</h1>
           {bet.description && <p className="mt-2 text-muted">{bet.description}</p>}
         </div>

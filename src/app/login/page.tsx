@@ -8,7 +8,7 @@ import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/format';
 
 const STEPS = [
-  ['🔒', 'Lock coins on a goal', 'Pick a deadline and a stake. The coins leave your balance right away.'],
+  ['💎', 'Lock gems on a goal', 'Pick a deadline and a stake. The gems leave your balance right away.'],
   ['📸', 'Prove it live', 'Snap proof with your webcam. No uploads, so no old photos.'],
   ['⚖️', 'Friends judge', 'They vote Legit or Cap. Fail, and your stake is split between them.'],
   ['📈', 'Your stock moves', 'Everyone has a share price that tracks their record.'],
@@ -49,19 +49,23 @@ function LoginPage() {
 
   return (
     <div className="grid min-h-dvh grid-cols-2">
-      <section className="flex flex-col justify-center gap-10 border-r border-line bg-card/40 px-16">
+      <section className="relative flex flex-col justify-center gap-10 overflow-hidden bg-gradient-to-br from-accent via-[#c03de0] to-grape px-16 text-on-accent">
+        {/* Floating sparkles */}
+        <span aria-hidden className="absolute top-16 right-24 animate-pulse text-5xl text-sun">✦</span>
+        <span aria-hidden className="absolute right-12 bottom-24 animate-pulse text-3xl text-sky [animation-delay:600ms]">✦</span>
+        <span aria-hidden className="absolute top-1/2 right-1/3 animate-pulse text-2xl text-white/70 [animation-delay:300ms]">✧</span>
         <div>
-          <h1 className="text-7xl font-black">
-            Stake<span className="text-accent">Up</span>
+          <h1 className="text-8xl font-bold drop-shadow-[0_4px_0_rgba(59,17,85,0.35)]">
+            StakeUp<span className="text-sun">✦</span>
           </h1>
-          <p className="mt-4 max-w-md text-xl text-muted">Put coins on it. Prove it with a photo. Or pay your friends.</p>
+          <p className="mt-4 max-w-md text-xl text-on-accent/90">Put gems on it. Prove it with a photo. Or pay your friends. 💅</p>
         </div>
         <ol className="grid max-w-xl grid-cols-2 gap-6">
           {STEPS.map(([icon, title, body]) => (
             <li key={title}>
-              <p className="text-2xl">{icon}</p>
-              <p className="mt-1 font-bold">{title}</p>
-              <p className="text-sm text-muted">{body}</p>
+              <p className="text-3xl">{icon}</p>
+              <p className="mt-1 font-display text-lg font-semibold">{title}</p>
+              <p className="text-sm text-on-accent/80">{body}</p>
             </li>
           ))}
         </ol>
@@ -69,7 +73,7 @@ function LoginPage() {
 
       <section className="flex items-center justify-center px-16">
         <div className="w-full max-w-sm space-y-4">
-          <h2 className="text-3xl font-extrabold">{mode === 'signIn' ? 'Welcome back' : 'Create your account'}</h2>
+          <h2 className="text-4xl font-semibold">{mode === 'signIn' ? 'Welcome back, agent 💖' : 'Join the squad ✨'}</h2>
           {demo && <p className="text-sm text-warn">Demo mode: fake data, any email and password work.</p>}
 
           <form onSubmit={submit} className="flex flex-col gap-3">

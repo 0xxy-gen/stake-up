@@ -38,7 +38,7 @@ export function Watchlist({ userId }: { userId: string }) {
   return (
     <Card className="p-0">
       <div className="flex items-baseline justify-between px-4 pt-4 pb-2">
-        <h2 className="font-bold">Watchlist</h2>
+        <h2 className="text-lg font-semibold">💅 Watchlist</h2>
         <span className="text-xs text-muted">1W</span>
       </div>
       {stocks === null && <p className="px-4 pb-4 text-sm text-muted">Loading…</p>}

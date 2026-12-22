@@ -254,7 +254,7 @@ export function demoApi(): Api {
       const u = me();
       if (deadline.getTime() < Date.now() + 5 * 60000) throw new Error('Deadline must be at least 5 minutes from now');
       if (!friendIds(u).length) throw new Error('Add at least one friend first, someone has to judge you');
-      if (profile(u).balance < stake) throw new Error('Not enough coins for that stake');
+      if (profile(u).balance < stake) throw new Error('Not enough gems for that stake');
       profile(u).balance -= stake;
       const bet: BetRow = {
         id: `b${nextId()}`,
