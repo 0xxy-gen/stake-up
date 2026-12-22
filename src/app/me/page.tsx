@@ -38,9 +38,6 @@ function MePage() {
                 Reset demo
               </Button>
             )}
-            <Button variant="secondary" onClick={() => api().signOut()}>
-              Sign out
-            </Button>
           </div>
         }
       />

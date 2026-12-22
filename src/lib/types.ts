@@ -49,15 +49,10 @@ export type UserStats = Person & {
 /** Everything the UI needs from a backend. Implemented by Supabase and by the in-browser demo. */
 export interface Api {
   readonly demo: boolean;
-  getUserId(): Promise<string | null>;
-  onAuthChange(cb: (userId: string | null) => void): () => void;
-  signIn(email: string, password: string): Promise<void>;
-  /** Returns false when the account needs email confirmation before signing in. */
-  signUp(email: string, password: string, username: string): Promise<boolean>;
-  signOut(): Promise<void>;
+  /** The current user. There is no login yet: the backend picks or creates one. */
+  getUserId(): Promise<string>;
 
   getProfile(userId: string): Promise<Profile | null>;
-  usernameTaken(username: string): Promise<boolean>;
   searchUsers(query: string): Promise<Person[]>;
   getFriendships(): Promise<Friendship[]>;
   sendFriendRequest(userId: string): Promise<void>;

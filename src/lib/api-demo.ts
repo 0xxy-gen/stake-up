@@ -12,7 +12,6 @@ type DB = {
   votes: { bet_id: string; voter: string; approve: boolean }[];
   transactions: (Tx & { user_id: string })[];
   photos: Record<string, string>; // path -> data URL
-  session: string | null;
   nextId: number;
 };
 
@@ -51,7 +50,6 @@ function seed(): DB {
     votes: [],
     transactions: [],
     photos: {},
-    session: null,
     nextId: 100,
   };
   const id = () => `b${db.nextId++}`;
@@ -121,7 +119,6 @@ export function demoApi(): Api {
   };
   save();
 
-  const listeners = new Set<(id: string | null) => void>();
   const delay = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 120));
   const nextId = () => db.nextId++;
   const profile = (id: string) => db.profiles.find((p) => p.id === id)!;
@@ -132,10 +129,7 @@ export function demoApi(): Api {
       .map((f) => (f.requester === u ? f.addressee : f.requester));
   const tx = (user_id: string, amount: number, reason: string) =>
     db.transactions.push({ id: nextId(), user_id, amount, reason, created_at: iso(Date.now()) });
-  const me = () => {
-    if (!db.session) throw new Error('Not signed in');
-    return db.session;
-  };
+  const me = () => ME;
 
   const view = (b: BetRow): Bet => {
     const p = db.proofs.find((x) => x.bet_id === b.id);
@@ -179,42 +173,19 @@ export function demoApi(): Api {
     save();
   };
 
-  const visible = (b: BetRow) => b.creator === db.session || (db.session !== null && friendIds(db.session).includes(b.creator));
+  const visible = (b: BetRow) => b.creator === ME || friendIds(ME).includes(b.creator);
 
   return {
     demo: true,
-    getUserId: () => delay(db.session),
-    onAuthChange(cb) {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
-    async signIn() {
-      db.session = ME;
-      save();
-      listeners.forEach((l) => l(ME));
-    },
-    async signUp(_email, _password, username) {
-      profile(ME).username = username;
-      profile(ME).display_name = username;
-      db.session = ME;
-      save();
-      listeners.forEach((l) => l(ME));
-      return true;
-    },
-    async signOut() {
-      db.session = null;
-      save();
-      listeners.forEach((l) => l(null));
-    },
+    getUserId: () => delay(ME),
 
     getProfile: (id) => delay(db.profiles.find((p) => p.id === id) ?? null),
-    usernameTaken: (u) => delay(db.profiles.some((p) => p.username === u && p.id !== ME)),
     searchUsers: (q) =>
-      delay(db.profiles.filter((p) => p.id !== db.session && p.username.includes(q.toLowerCase())).map(person)),
+      delay(db.profiles.filter((p) => p.id !== ME && p.username.includes(q.toLowerCase())).map(person)),
     getFriendships: () =>
       delay(
         db.friendships
-          .filter((f) => f.requester === db.session || f.addressee === db.session)
+          .filter((f) => f.requester === ME || f.addressee === ME)
           .map((f): Friendship => ({ id: f.id, status: f.status, requester: person(profile(f.requester)), addressee: person(profile(f.addressee)) }))
       ),
     async sendFriendRequest(other) {
@@ -308,7 +279,7 @@ export function demoApi(): Api {
         ...person(p),
         balance: p.balance,
         joined: p.created_at,
-        is_friend: db.session !== null && friendIds(p.id).includes(db.session),
+        is_friend: friendIds(p.id).includes(ME),
         friend_count: friendIds(p.id).length,
         open_bets: bets.filter((b) => b.status === 'active' || b.status === 'voting').length,
         history: bets
@@ -321,7 +292,7 @@ export function demoApi(): Api {
     transactions: () =>
       delay(
         db.transactions
-          .filter((t) => t.user_id === db.session)
+          .filter((t) => t.user_id === ME)
           .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
           .map(({ id, amount, reason, created_at }) => ({ id, amount, reason, created_at }))
       ),

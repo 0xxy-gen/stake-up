@@ -21,31 +21,24 @@ function check<R extends { data: unknown; error: { message: string } | null }>(r
 
 export function supabaseApi(url: string, key: string): Api {
   const sb: SupabaseClient = createClient(url, key);
-  const userId = async () => (await sb.auth.getSession()).data.session?.user.id ?? null;
+  // No login screen yet: each browser gets an anonymous account with a random handle.
+  // Requires "Allow anonymous sign-ins" in Supabase (Authentication → Sign In / Providers).
+  let pending: Promise<string> | null = null;
+  const userId = () =>
+    (pending ??= (async () => {
+      const existing = (await sb.auth.getSession()).data.session;
+      if (existing) return existing.user.id;
+      const username = `agent_${Math.random().toString(36).slice(2, 8)}`;
+      const data = check(await sb.auth.signInAnonymously({ options: { data: { username } } }));
+      return data.user!.id;
+    })());
 
   return {
     demo: false,
     getUserId: userId,
-    onAuthChange(cb) {
-      const { data } = sb.auth.onAuthStateChange((_e, s) => cb(s?.user.id ?? null));
-      return () => data.subscription.unsubscribe();
-    },
-    async signIn(email, password) {
-      check(await sb.auth.signInWithPassword({ email, password }));
-    },
-    async signUp(email, password, username) {
-      const data = check(await sb.auth.signUp({ email, password, options: { data: { username } } }));
-      return !!data.session;
-    },
-    async signOut() {
-      await sb.auth.signOut();
-    },
 
     async getProfile(id) {
       return check(await sb.from('profiles').select('*').eq('id', id).maybeSingle());
-    },
-    async usernameTaken(username) {
-      return !!check(await sb.from('profiles').select('id').eq('username', username).maybeSingle());
     },
     async searchUsers(q) {
       const me = await userId();

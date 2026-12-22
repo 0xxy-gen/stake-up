@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
 
 import { coins } from '@/lib/format';
 import { ticker } from '@/lib/stock';
@@ -16,28 +16,15 @@ const NAV = [
   { href: '/me', label: 'My stock', icon: '📈' },
 ];
 
-/**
- * Renders the page only once auth has loaded and the visitor belongs here
- * (signed in, or signed out for `guest` pages). AppShell does the redirecting.
- */
-export function Gate({ guest = false, children }: { guest?: boolean; children: ReactNode }) {
-  const { ready, userId } = useAuth();
-  return ready && !!userId !== guest ? children : <Spinner />;
+/** Renders the page once the current user has loaded. */
+export function Gate({ children }: { children: ReactNode }) {
+  const { ready } = useAuth();
+  return ready ? children : <Spinner />;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { ready, userId, profile } = useAuth();
+  const { profile } = useAuth();
   const pathname = usePathname();
-  const router = useRouter();
-  const onLogin = pathname === '/login';
-
-  useEffect(() => {
-    if (!ready) return;
-    if (!userId && !onLogin) router.replace('/login');
-    if (userId && onLogin) router.replace('/');
-  }, [ready, userId, onLogin, router]);
-
-  if (onLogin || !userId) return <main className="min-h-dvh">{children}</main>;
 
   return (
     <div className="flex min-h-dvh">

@@ -20,14 +20,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
-    const backend = api();
-    const apply = async (id: string | null) => {
-      setUserId(id);
-      setProfile(id ? await backend.getProfile(id) : null);
-      setReady(true);
-    };
-    backend.getUserId().then(apply);
-    return backend.onAuthChange(apply);
+    api()
+      .getUserId()
+      .then(async (id) => {
+        setUserId(id);
+        setProfile(await api().getProfile(id));
+        setReady(true);
+      });
   }, []);
 
   const refreshProfile = useCallback(async () => {
