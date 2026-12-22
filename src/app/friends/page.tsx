@@ -8,14 +8,17 @@ import { useAuth } from '@/components/auth';
 import { Button, Card, Empty, inputClass, Label, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/format';
+import { ticker } from '@/lib/stock';
 import type { Friendship, Person } from '@/lib/types';
 
 function PersonRow({ person, children }: { person: Person; children?: ReactNode }) {
   return (
-    <Card className="flex items-center justify-between gap-3">
-      <Link href={`/u/${person.username}`} className="min-w-0 flex-1">
+    <Card className="flex items-center justify-between gap-3 py-3">
+      <Link href={`/u/${person.username}`} className="min-w-0 flex-1 hover:underline">
         <p className="truncate font-bold">{person.display_name || person.username}</p>
-        <p className="text-sm text-muted">@{person.username} ›</p>
+        <p className="text-sm text-muted">
+          @{person.username} · {ticker(person.username)}
+        </p>
       </Link>
       <div className="flex items-center gap-2">{children}</div>
     </Card>
@@ -59,46 +62,55 @@ function FriendsPage() {
   const known = new Set(friendships.map((f) => other(f).id));
 
   return (
-    <div className="space-y-3">
-      <h1 className="text-3xl font-extrabold">Friends</h1>
-      <input className={inputClass} placeholder="Search by username" autoCapitalize="none" value={query} onChange={(e) => search(e.target.value)} />
+    <div className="space-y-6">
+      <h1 className="text-4xl font-extrabold">Friends</h1>
       {error && <p className="text-sm text-danger">{error}</p>}
-      {results.map((p) => (
-        <PersonRow key={p.id} person={p}>
-          {known.has(p.id) ? (
-            <span className="text-sm text-muted">added</span>
-          ) : (
-            <Button className="h-9 text-sm" onClick={() => run(api().sendFriendRequest(p.id))}>
-              Add
-            </Button>
-          )}
-        </PersonRow>
-      ))}
 
-      {incoming.length > 0 && <Label>Requests</Label>}
-      {incoming.map((f) => (
-        <PersonRow key={f.id} person={f.requester}>
-          <Button className="h-9 text-sm" onClick={() => run(api().acceptFriendRequest(f.id))}>
-            Accept
-          </Button>
-          <Button variant="secondary" className="h-9 text-sm" onClick={() => run(api().removeFriendship(f.id))} aria-label="Decline">
-            ✕
-          </Button>
-        </PersonRow>
-      ))}
+      <div className="grid grid-cols-2 items-start gap-10">
+        <section className="space-y-3">
+          <Label>Find people</Label>
+          <input className={inputClass} placeholder="Search by username" autoCapitalize="none" value={query} onChange={(e) => search(e.target.value)} />
+          {query.trim().length >= 2 && results.length === 0 && <Empty>No one matches “{query.trim()}”.</Empty>}
+          {results.map((p) => (
+            <PersonRow key={p.id} person={p}>
+              {known.has(p.id) ? (
+                <span className="text-sm text-muted">added</span>
+              ) : (
+                <Button className="h-9 text-sm" onClick={() => run(api().sendFriendRequest(p.id))}>
+                  Add
+                </Button>
+              )}
+            </PersonRow>
+          ))}
 
-      <Label>Your friends ({accepted.length})</Label>
-      {accepted.length === 0 && <Empty>Add at least one friend. They’re the ones who judge your proof.</Empty>}
-      {accepted.map((f) => (
-        <PersonRow key={f.id} person={other(f)} />
-      ))}
+          {incoming.length > 0 && <Label>Requests ({incoming.length})</Label>}
+          {incoming.map((f) => (
+            <PersonRow key={f.id} person={f.requester}>
+              <Button className="h-9 text-sm" onClick={() => run(api().acceptFriendRequest(f.id))}>
+                Accept
+              </Button>
+              <Button variant="secondary" className="h-9 text-sm" onClick={() => run(api().removeFriendship(f.id))} aria-label="Decline">
+                ✕
+              </Button>
+            </PersonRow>
+          ))}
 
-      {outgoing.length > 0 && <Label>Sent</Label>}
-      {outgoing.map((f) => (
-        <PersonRow key={f.id} person={f.addressee}>
-          <span className="text-sm text-muted">pending</span>
-        </PersonRow>
-      ))}
+          {outgoing.length > 0 && <Label>Sent</Label>}
+          {outgoing.map((f) => (
+            <PersonRow key={f.id} person={f.addressee}>
+              <span className="text-sm text-muted">pending</span>
+            </PersonRow>
+          ))}
+        </section>
+
+        <section className="space-y-3">
+          <Label>Your friends ({accepted.length})</Label>
+          {accepted.length === 0 && <Empty>Add at least one friend. They’re the ones who judge your proof.</Empty>}
+          {accepted.map((f) => (
+            <PersonRow key={f.id} person={other(f)} />
+          ))}
+        </section>
+      </div>
     </div>
   );
 }

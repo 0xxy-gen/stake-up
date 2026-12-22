@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { Gate } from '@/components/AppShell';
 import { useAuth } from '@/components/auth';
-import { StockProfile } from '@/components/StockProfile';
+import { StockProfile, TradeHistory } from '@/components/StockProfile';
 import { Button, Label, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
 import { coins, shortDate } from '@/lib/format';
@@ -28,33 +28,50 @@ function MePage() {
   if (!stats) return <Spinner />;
 
   return (
-    <div className="space-y-3">
-      <StockProfile stats={stats} />
+    <div className="space-y-10">
+      <StockProfile
+        stats={stats}
+        action={
+          <div className="flex gap-2">
+            {api().resetDemo && (
+              <Button variant="secondary" className="text-warn" onClick={() => api().resetDemo?.()}>
+                Reset demo
+              </Button>
+            )}
+            <Button variant="secondary" onClick={() => api().signOut()}>
+              Sign out
+            </Button>
+          </div>
+        }
+      />
 
-      <Label>Wallet · {coins(profile?.balance ?? 0)}</Label>
-      <ul>
-        {txs.map((t) => (
-          <li key={t.id} className="flex items-center justify-between py-2">
-            <div>
-              <p>{t.reason}</p>
-              <p className="text-sm text-muted">{shortDate(t.created_at)}</p>
-            </div>
-            <span className={`font-bold tabular-nums ${t.amount >= 0 ? 'text-success' : 'text-danger'}`}>
-              {t.amount >= 0 ? '+' : ''}
-              {t.amount}
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      <Button variant="secondary" className="mt-6 w-full" onClick={() => api().signOut()}>
-        Sign out
-      </Button>
-      {api().resetDemo && (
-        <Button variant="secondary" className="w-full text-warn" onClick={() => api().resetDemo?.()}>
-          Reset demo data
-        </Button>
-      )}
+      <div className="grid grid-cols-2 gap-10">
+        <TradeHistory stats={stats} />
+        <div>
+          <Label>Wallet · {coins(profile?.balance ?? 0)}</Label>
+          <table className="mt-2 w-full text-sm tabular-nums">
+            <thead className="text-left text-xs text-muted">
+              <tr className="border-b border-line">
+                <th className="py-2 font-semibold">Date</th>
+                <th className="font-semibold">What</th>
+                <th className="text-right font-semibold">Coins</th>
+              </tr>
+            </thead>
+            <tbody>
+              {txs.map((t) => (
+                <tr key={t.id} className="border-b border-line/60">
+                  <td className="py-2 text-muted">{shortDate(t.created_at)}</td>
+                  <td>{t.reason}</td>
+                  <td className={`text-right font-bold ${t.amount >= 0 ? 'text-success' : 'text-danger'}`}>
+                    {t.amount >= 0 ? '+' : ''}
+                    {t.amount}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

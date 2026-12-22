@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { Gate } from '@/components/AppShell';
 import { useAuth } from '@/components/auth';
-import { StockProfile } from '@/components/StockProfile';
+import { StockProfile, TradeHistory } from '@/components/StockProfile';
 import { Button, Empty, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/format';
@@ -34,18 +34,22 @@ function UserPage() {
     }
   }
 
+  const action =
+    stats.id === userId ? null : stats.is_friend ? (
+      <span className="rounded-xl border border-line px-4 py-3 text-sm font-semibold text-muted">✓ Friends</span>
+    ) : (
+      <Button onClick={addFriend} disabled={requested}>
+        {requested ? 'Request sent' : '+ Add friend'}
+      </Button>
+    );
+
   return (
-    <div className="space-y-4">
-      <StockProfile stats={stats} />
-      {stats.id !== userId &&
-        (stats.is_friend ? (
-          <p className="text-center text-sm text-muted">✓ Friends</p>
-        ) : (
-          <Button className="w-full" onClick={addFriend} disabled={requested}>
-            {requested ? 'Request sent' : 'Add friend'}
-          </Button>
-        ))}
+    <div className="space-y-10">
+      <StockProfile stats={stats} action={action} />
       {error && <p className="text-sm text-danger">{error}</p>}
+      <div className="max-w-2xl">
+        <TradeHistory stats={stats} />
+      </div>
     </div>
   );
 }

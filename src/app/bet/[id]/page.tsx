@@ -74,66 +74,88 @@ function BetPage() {
   const whose = isMine ? 'your' : 'their';
 
   return (
-    <div className="space-y-4">
-      <p className={`text-sm font-extrabold tracking-wider ${status.className}`}>{status.text}</p>
-      <h1 className="text-3xl font-extrabold">{bet.title}</h1>
-      {bet.description && <p>{bet.description}</p>}
-
-      <Card className="space-y-2">
-        <Row label="Who">
-          <Link href={`/u/${bet.creator_profile.username}`} className="text-accent hover:underline">
-            {isMine ? 'You' : `@${bet.creator_profile.username}`} ›
-          </Link>
-        </Row>
-        <Row label="Stake">{coins(bet.stake)}</Row>
-        <Row label="Deadline">
-          {shortDate(bet.deadline)}
-          {bet.status === 'active' && ` (${timeLeft(bet.deadline, now)})`}
-        </Row>
-        {bet.status === 'voting' && bet.voting_ends_at && <Row label="Voting ends">{timeLeft(bet.voting_ends_at, now)}</Row>}
-      </Card>
-
-      {canSubmit && (
-        <Button className="w-full" onClick={() => setCamera(true)}>
-          📸 Take proof photo
-        </Button>
-      )}
-
-      {bet.proof && (
-        <>
-          {photoUrl ? (
+    <div className="grid grid-cols-[minmax(0,440px)_minmax(0,1fr)] items-start gap-10">
+      {/* Left: the proof */}
+      <div>
+        {bet.proof ? (
+          photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- signed storage URL or data URL
             <img src={photoUrl} alt={`Proof for ${bet.title}`} className="aspect-[3/4] w-full rounded-2xl bg-card object-cover" />
           ) : (
-            <Spinner />
-          )}
-          <p className="text-sm text-muted">Taken in-app {shortDate(bet.proof.taken_at)}</p>
-          <Card className="flex justify-around font-extrabold tabular-nums">
-            <span className="text-success">👍 {yes}</span>
-            <span className="text-danger">👎 {no}</span>
-          </Card>
-        </>
-      )}
+            <div className="aspect-[3/4] w-full animate-pulse rounded-2xl bg-card" />
+          )
+        ) : (
+          <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-line text-center text-muted">
+            <span className="text-5xl">📸</span>
+            <p>{canSubmit ? 'No proof yet. Take it live with your webcam.' : 'No proof was submitted.'}</p>
+            {canSubmit && <Button onClick={() => setCamera(true)}>Take proof photo</Button>}
+          </div>
+        )}
+        {bet.proof && <p className="mt-2 text-sm text-muted">Taken in-app {shortDate(bet.proof.taken_at)}</p>}
+      </div>
 
-      {!isMine && bet.status === 'voting' && (
-        <div className="flex gap-3">
-          <Button className="flex-1" onClick={() => vote(true)} loading={voting}>
-            {myVote?.approve === true ? '✓ Legit' : 'Legit'}
-          </Button>
-          <Button variant="danger" className="flex-1" onClick={() => vote(false)} loading={voting}>
-            {myVote?.approve === false ? '✓ Cap' : 'Cap'}
-          </Button>
+      {/* Right: details and voting */}
+      <div className="space-y-5">
+        <div>
+          <p className={`text-sm font-extrabold tracking-wider ${status.className}`}>{status.text}</p>
+          <h1 className="mt-1 text-4xl font-extrabold">{bet.title}</h1>
+          {bet.description && <p className="mt-2 text-muted">{bet.description}</p>}
         </div>
-      )}
 
-      {bet.status === 'won' && <p className="text-success">Proof accepted. The stake went back to {isMine ? 'you' : `@${bet.creator_profile.username}`}.</p>}
-      {bet.status === 'lost' && (
-        <p className="text-danger">
-          {bet.proof ? 'Proof rejected by friends.' : 'No proof before the deadline.'} {coins(bet.stake)} was split among {whose}{' '}
-          friends.
-        </p>
-      )}
-      {error && <p className="text-sm text-danger">{error}</p>}
+        <Card className="space-y-3">
+          <Row label="Who">
+            <Link href={`/u/${bet.creator_profile.username}`} className="text-accent hover:underline">
+              {isMine ? 'You' : `@${bet.creator_profile.username}`} ›
+            </Link>
+          </Row>
+          <Row label="Stake">{coins(bet.stake)}</Row>
+          <Row label="Deadline">
+            {shortDate(bet.deadline)}
+            {bet.status === 'active' && ` (${timeLeft(bet.deadline, now)})`}
+          </Row>
+          {bet.status === 'voting' && bet.voting_ends_at && <Row label="Voting ends">{timeLeft(bet.voting_ends_at, now)}</Row>}
+        </Card>
+
+        {bet.proof && (
+          <Card>
+            <p className="mb-2 text-xs font-bold tracking-widest text-muted uppercase">Votes</p>
+            <div className="flex h-3 overflow-hidden rounded-full bg-line">
+              {bet.votes.length > 0 && (
+                <>
+                  <div className="bg-success" style={{ width: `${(yes / bet.votes.length) * 100}%` }} />
+                  <div className="bg-danger" style={{ width: `${(no / bet.votes.length) * 100}%` }} />
+                </>
+              )}
+            </div>
+            <div className="mt-2 flex justify-between text-sm font-bold tabular-nums">
+              <span className="text-success">👍 {yes} Legit</span>
+              <span className="text-danger">Cap {no} 👎</span>
+            </div>
+          </Card>
+        )}
+
+        {!isMine && bet.status === 'voting' && (
+          <div className="flex gap-3">
+            <Button className="flex-1" onClick={() => vote(true)} loading={voting}>
+              {myVote?.approve === true ? '✓ Legit' : 'Legit'}
+            </Button>
+            <Button variant="danger" className="flex-1" onClick={() => vote(false)} loading={voting}>
+              {myVote?.approve === false ? '✓ Cap' : 'Cap'}
+            </Button>
+          </div>
+        )}
+
+        {bet.status === 'won' && (
+          <p className="text-success">Proof accepted. The stake went back to {isMine ? 'you' : `@${bet.creator_profile.username}`}.</p>
+        )}
+        {bet.status === 'lost' && (
+          <p className="text-danger">
+            {bet.proof ? 'Proof rejected by friends.' : 'No proof before the deadline.'} {coins(bet.stake)} was split among{' '}
+            {whose} friends.
+          </p>
+        )}
+        {error && <p className="text-sm text-danger">{error}</p>}
+      </div>
 
       {camera && <ProofCamera onSubmit={submitProof} onClose={() => setCamera(false)} />}
     </div>
