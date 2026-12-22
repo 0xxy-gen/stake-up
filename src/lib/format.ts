@@ -1,4 +1,4 @@
-export function timeLeft(iso: string, now = Date.now()): string {
+export function timeLeft(iso: string, now: number): string {
   const ms = new Date(iso).getTime() - now;
   if (ms <= 0) return 'time’s up';
   const mins = Math.floor(ms / 60000);
@@ -9,12 +9,9 @@ export function timeLeft(iso: string, now = Date.now()): string {
 }
 
 export function shortDate(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
 export const coins = (n: number) => `🪙 ${n.toLocaleString()}`;
+
+export const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));

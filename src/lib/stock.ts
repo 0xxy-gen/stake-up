@@ -2,19 +2,7 @@
 // a kept bet pushes the price up, a failed one knocks it down harder.
 // Bigger stakes move the price more.
 
-export type HistoryPoint = { won: boolean; stake: number; at: string };
-
-export type UserStats = {
-  id: string;
-  username: string;
-  display_name: string;
-  balance: number;
-  joined: string;
-  is_friend: boolean;
-  friend_count: number;
-  open_bets: number;
-  history: HistoryPoint[];
-};
+import type { HistoryPoint, UserStats } from './types';
 
 export type PricePoint = { t: number; price: number };
 
@@ -36,9 +24,9 @@ export function priceSeries(stats: UserStats): PricePoint[] {
 }
 
 /** Points inside a time window, plus the price going into it so the line starts at the left edge. */
-export function windowed(series: PricePoint[], days: number | null): PricePoint[] {
+export function windowed(series: PricePoint[], days: number | null, now: number): PricePoint[] {
   if (days === null) return series;
-  const cutoff = Date.now() - days * 86400000;
+  const cutoff = now - days * 86400000;
   const before = series.filter((p) => p.t < cutoff);
   const inside = series.filter((p) => p.t >= cutoff);
   const start = before.length ? before[before.length - 1].price : series[0].price;
@@ -48,11 +36,10 @@ export function windowed(series: PricePoint[], days: number | null): PricePoint[
 export function summarize(stats: UserStats) {
   const h = stats.history;
   const wins = h.filter((x) => x.won).length;
-  const losses = h.length - wins;
+  const last = h[h.length - 1];
 
   let streak = 0;
-  for (let i = h.length - 1; i >= 0 && h[i].won === h[h.length - 1].won; i--) streak++;
-  const streakLabel = h.length ? `${h[h.length - 1].won ? 'W' : 'L'}${streak}` : '–';
+  for (let i = h.length - 1; i >= 0 && h[i].won === last.won; i--) streak++;
 
   let best = 0;
   let run = 0;
@@ -66,9 +53,9 @@ export function summarize(stats: UserStats) {
 
   return {
     wins,
-    losses,
+    losses: h.length - wins,
     winRate: h.length ? wins / h.length : null,
-    streakLabel,
+    streak: last ? { won: last.won, count: streak } : null,
     bestStreak: best,
     totalStaked: h.reduce((s, x) => s + x.stake, 0),
     coinsLost: h.filter((x) => !x.won).reduce((s, x) => s + x.stake, 0),

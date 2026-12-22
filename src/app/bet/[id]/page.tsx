@@ -1,0 +1,158 @@
+'use client';
+
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+
+import { Gate } from '@/components/AppShell';
+import { useAuth } from '@/components/auth';
+import { STATUS } from '@/components/BetCard';
+import { ProofCamera } from '@/components/ProofCamera';
+import { Button, Card, Empty, Spinner, useNow } from '@/components/ui';
+import { api } from '@/lib/api';
+import { coins, errorMessage, shortDate, timeLeft } from '@/lib/format';
+import type { Bet } from '@/lib/types';
+
+function BetPage() {
+  const { id } = useParams<{ id: string }>();
+  const { userId, refreshProfile } = useAuth();
+  const now = useNow();
+  const [bet, setBet] = useState<Bet | null | undefined>(undefined);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [camera, setCamera] = useState(false);
+  const [voting, setVoting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(
+    () =>
+      api()
+        .getBet(id)
+        .then(async (b) => {
+          setBet(b);
+          if (b?.proof) setPhotoUrl(await api().photoUrl(b.proof.photo_path));
+        }),
+    [id]
+  );
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function vote(approve: boolean) {
+    setVoting(true);
+    setError(null);
+    try {
+      await api().vote(id, approve);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+    await load();
+    await refreshProfile();
+    setVoting(false);
+  }
+
+  async function submitProof(photo: Blob) {
+    try {
+      await api().submitProof(id, photo);
+      setCamera(false);
+      await load();
+    } catch (e) {
+      setCamera(false);
+      setError(errorMessage(e));
+    }
+  }
+
+  if (bet === undefined) return <Spinner />;
+  if (bet === null) return <Empty>This bet doesn’t exist, or it belongs to someone you’re not friends with.</Empty>;
+
+  const isMine = bet.creator === userId;
+  const status = STATUS[bet.status];
+  const yes = bet.votes.filter((v) => v.approve).length;
+  const no = bet.votes.length - yes;
+  const myVote = bet.votes.find((v) => v.voter === userId);
+  const canSubmit = isMine && bet.status === 'active' && new Date(bet.deadline).getTime() > now;
+  const whose = isMine ? 'your' : 'their';
+
+  return (
+    <div className="space-y-4">
+      <p className={`text-sm font-extrabold tracking-wider ${status.className}`}>{status.text}</p>
+      <h1 className="text-3xl font-extrabold">{bet.title}</h1>
+      {bet.description && <p>{bet.description}</p>}
+
+      <Card className="space-y-2">
+        <Row label="Who">
+          <Link href={`/u/${bet.creator_profile.username}`} className="text-accent hover:underline">
+            {isMine ? 'You' : `@${bet.creator_profile.username}`} ›
+          </Link>
+        </Row>
+        <Row label="Stake">{coins(bet.stake)}</Row>
+        <Row label="Deadline">
+          {shortDate(bet.deadline)}
+          {bet.status === 'active' && ` (${timeLeft(bet.deadline, now)})`}
+        </Row>
+        {bet.status === 'voting' && bet.voting_ends_at && <Row label="Voting ends">{timeLeft(bet.voting_ends_at, now)}</Row>}
+      </Card>
+
+      {canSubmit && (
+        <Button className="w-full" onClick={() => setCamera(true)}>
+          📸 Take proof photo
+        </Button>
+      )}
+
+      {bet.proof && (
+        <>
+          {photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- signed storage URL or data URL
+            <img src={photoUrl} alt={`Proof for ${bet.title}`} className="aspect-[3/4] w-full rounded-2xl bg-card object-cover" />
+          ) : (
+            <Spinner />
+          )}
+          <p className="text-sm text-muted">Taken in-app {shortDate(bet.proof.taken_at)}</p>
+          <Card className="flex justify-around font-extrabold tabular-nums">
+            <span className="text-success">👍 {yes}</span>
+            <span className="text-danger">👎 {no}</span>
+          </Card>
+        </>
+      )}
+
+      {!isMine && bet.status === 'voting' && (
+        <div className="flex gap-3">
+          <Button className="flex-1" onClick={() => vote(true)} loading={voting}>
+            {myVote?.approve === true ? '✓ Legit' : 'Legit'}
+          </Button>
+          <Button variant="danger" className="flex-1" onClick={() => vote(false)} loading={voting}>
+            {myVote?.approve === false ? '✓ Cap' : 'Cap'}
+          </Button>
+        </div>
+      )}
+
+      {bet.status === 'won' && <p className="text-success">Proof accepted. The stake went back to {isMine ? 'you' : `@${bet.creator_profile.username}`}.</p>}
+      {bet.status === 'lost' && (
+        <p className="text-danger">
+          {bet.proof ? 'Proof rejected by friends.' : 'No proof before the deadline.'} {coins(bet.stake)} was split among {whose}{' '}
+          friends.
+        </p>
+      )}
+      {error && <p className="text-sm text-danger">{error}</p>}
+
+      {camera && <ProofCamera onSubmit={submitProof} onClose={() => setCamera(false)} />}
+    </div>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <span className="text-sm text-muted">{label}</span>
+      <span className="text-right">{children}</span>
+    </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <Gate>
+      <BetPage />
+    </Gate>
+  );
+}
